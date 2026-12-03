@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   VANI DESIGN SYSTEM — PHASE 1
+   Themes:
+     1. Vintage Paper (Light — Default)
+     2. Midnight Editorial (Dark)
+   ========================================================================== */
+
+:root,
+[data-theme="vintage-paper"] {
+  /* Surfaces */
+  --surface-parchment: #f2ebdd;
+  --surface-elevated: #f8f4ea;
+  --surface-muted: #e8dfce;
+  --surface-sunken: #ded3bd;
+
+  /* Ink & Borders */
+  --ink-primary: #34352b;
+  --ink-secondary: #5c5d4f;
+  --ink-muted: #7f8070;
+  --border-hairline: #dbd1be;
+  --border-strong: #c2b69e;
+
+  /* Brand & Editorial Accents */
+  --accent-olive: #777b4a;
+  --accent-olive-hover: #63673c;
+  --accent-olive-soft: #b6ae82;
+  --accent-terracotta: #c58d64;
+  --accent-terracotta-hover: #b07850;
+
+  /* Semantic Status */
+  --status-success: #5e7448;
+  --status-warning: #b88234;
+  --status-danger: #a84d3f;
+
+  /* Motion & Elevation */
+  --shadow-editorial: 0 14px 36px -16px rgba(52, 53, 43, 0.16);
+  --shadow-card: 0 4px 20px -8px rgba(52, 53, 43, 0.1);
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="vintage-paper"]) {
+    --surface-parchment: #151512;
+    --surface-elevated: #1e1e19;
+    --surface-muted: #272620;
+    --surface-sunken: #0f0f0c;
+
+    --ink-primary: #f2ebdd;
+    --ink-secondary: #c5bdaa;
+    --ink-muted: #8e8878;
+    --border-hairline: #302f28;
+    --border-strong: #46443a;
+
+    --accent-olive: #9ca268;
+    --accent-olive-hover: #aeb47a;
+    --accent-olive-soft: #b6ae82;
+    --accent-terracotta: #d59a70;
+    --accent-terracotta-hover: #e2aa82;
+
+    --status-success: #86a36b;
+    --status-warning: #d9a552;
+    --status-danger: #d47162;
+
+    --shadow-editorial: 0 18px 44px -16px rgba(0, 0, 0, 0.65);
+    --shadow-card: 0 8px 24px -10px rgba(0, 0, 0, 0.45);
+  }
+}
+
+[data-theme="midnight-editorial"] {
+  --surface-parchment: #151512;
+  --surface-elevated: #1e1e19;
+  --surface-muted: #272620;
+  --surface-sunken: #0f0f0c;
+
+  --ink-primary: #f2ebdd;
+  --ink-secondary: #c5bdaa;
+  --ink-muted: #8e8878;
+  --border-hairline: #302f28;
+  --border-strong: #46443a;
+
+  --accent-olive: #9ca268;
+  --accent-olive-hover: #aeb47a;
+  --accent-olive-soft: #b6ae82;
+  --accent-terracotta: #d59a70;
+  --accent-terracotta-hover: #e2aa82;
+
+  --status-success: #86a36b;
+  --status-warning: #d9a552;
+  --status-danger: #d47162;
+
+  --shadow-editorial: 0 18px 44px -16px rgba(0, 0, 0, 0.65);
+  --shadow-card: 0 8px 24px -10px rgba(0, 0, 0, 0.45);
+}
+
+@theme inline {
+  /* Colors */
+  --color-parchment: var(--surface-parchment);
+  --color-elevated: var(--surface-elevated);
+  --color-muted-surface: var(--surface-muted);
+  --color-sunken: var(--surface-sunken);
+
+  --color-ink: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-hairline: var(--border-hairline);
+  --color-border-strong: var(--border-strong);
+
+  --color-olive: var(--accent-olive);
+  --color-olive-hover: var(--accent-olive-hover);
+  --color-olive-soft: var(--accent-olive-soft);
+  --color-terracotta: var(--accent-terracotta);
+  --color-terracotta-hover: var(--accent-terracotta-hover);
+
+  --color-success: var(--status-success);
+  --color-warning: var(--status-warning);
+  --color-danger: var(--status-danger);
+
+  /* Typography */
+  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-script: var(--font-allura), cursive;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--surface-parchment);
+  color: var(--ink-primary);
+  font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  transition:
+    background-color 240ms var(--ease-editorial),
+    color 240ms var(--ease-editorial);
+}
+
+/* Subtle editorial texture overlay without clutter */
+.editorial-paper-grid {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--ink-primary) 7%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

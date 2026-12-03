@@ -39,6 +39,7 @@ export interface PaginationMeta {
   page: number;
   limit: number;
   total: number;
+  totalPages?: number;
 }
 
 export interface ApiSuccessResponse<T> {
@@ -52,6 +53,38 @@ export interface ApiErrorResponse {
     message: string;
     details?: unknown;
   };
+}
+
+// Auth
+export interface RegisterRequest {
+  email: string;
+  password: string;
+  displayName?: string;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface AuthUserSummary {
+  id: string;
+  email: string | null;
+  emailConfirmedAt: string | null;
+}
+
+export interface AuthSessionResponse {
+  user: AuthUserSummary;
+  requiresEmailConfirmation: boolean;
+}
+
+export interface LogoutResponse {
+  loggedOut: boolean;
+}
+
+export interface CurrentUserResponse {
+  user: AuthUserSummary;
+  profile: Profile;
 }
 
 // Profile

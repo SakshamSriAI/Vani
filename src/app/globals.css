@@ -146,8 +146,33 @@ body {
   background-size: 24px 24px;
 }
 
+@keyframes vani-crowd-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.vani-crowd-track-back {
+  animation: vani-crowd-scroll 64s linear infinite;
+  will-change: transform;
+}
+
+.vani-crowd-track-front {
+  animation: vani-crowd-scroll 40s linear infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .vani-crowd-track-back,
+  .vani-crowd-track-front {
+    animation: none;
+    transform: translate3d(0, 0, 0);
   }
 }

@@ -16,7 +16,7 @@ export function FinalCtaSection() {
     >
       <Container size="default">
         <Reveal>
-          <div className="relative overflow-hidden rounded-3xl border border-hairline bg-parchment px-6 py-14 text-center shadow-[var(--shadow-editorial)] sm:px-14 sm:py-20">
+          <div className="relative overflow-hidden rounded-3xl border border-hairline bg-parchment px-6 pt-12 pb-36 text-center shadow-[var(--shadow-editorial)] sm:px-14 sm:pt-16 sm:pb-44">
             <FinalCtaCrowd />
             <div className="relative z-10 mx-auto max-w-2xl">
               <p className="font-script text-3xl text-terracotta sm:text-4xl">

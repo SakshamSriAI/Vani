@@ -33,6 +33,7 @@ export type QuestionStatus = 'pending' | 'answered' | 'skipped';
 
 export type EvaluationStatus = 'processing' | 'completed' | 'failed';
 export type MetricCategory = 'delivery_fluency' | 'content' | 'qa';
+export type MeasurementKind = 'observed' | 'derived' | 'ai_assessed';
 
 export type ProcessingJobType = 'presentation_extract' | 'session_evaluate';
 export type ProcessingJobStatus = 'queued' | 'running' | 'completed' | 'failed';
@@ -212,6 +213,6 @@ export interface EvaluationMetric {
   metricKey: string;
   metricValue: number;
   unit: string | null;
-  isObjective: boolean;
+  measurementKind: MeasurementKind;
   createdAt: string;
 }

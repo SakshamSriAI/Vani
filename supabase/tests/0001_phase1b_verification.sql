@@ -93,4 +93,69 @@ EXCEPTION WHEN foreign_key_violation THEN
   NULL; -- Expected
 END $$;
 
+-- Test 4: evaluation_metrics.measurement_kind check constraint
+INSERT INTO public.session_evaluations (id, session_id, user_id, status)
+VALUES (
+  'eeee1111-1111-1111-1111-111111111111',
+  'cccc1111-1111-1111-1111-111111111111',
+  '11111111-1111-1111-1111-111111111111',
+  'completed'
+);
+
+INSERT INTO public.evaluation_metrics (evaluation_id, session_id, user_id, category, metric_key, metric_value, measurement_kind)
+VALUES (
+  'eeee1111-1111-1111-1111-111111111111',
+  'cccc1111-1111-1111-1111-111111111111',
+  '11111111-1111-1111-1111-111111111111',
+  'delivery_fluency', 'speaking_wpm', 142.5, 'observed'
+);
+
+DO $$
+BEGIN
+  INSERT INTO public.evaluation_metrics (evaluation_id, session_id, user_id, category, metric_key, metric_value, measurement_kind)
+  VALUES (
+    'eeee1111-1111-1111-1111-111111111111',
+    'cccc1111-1111-1111-1111-111111111111',
+    '11111111-1111-1111-1111-111111111111',
+    'delivery_fluency', 'bad_metric', 50, 'subjective_guess'
+  );
+  RAISE EXCEPTION 'Invalid measurement_kind should have been blocked';
+EXCEPTION WHEN check_violation THEN
+  NULL; -- Expected
+END $$;
+
+-- Test 5: RPC permission restrictions (worker functions denied to anon & authenticated)
+DO $$
+BEGIN
+  IF has_function_privilege('anon', 'public.claim_pending_jobs(integer, interval)', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.claim_pending_jobs(integer, interval)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.prune_expired_records()', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.prune_expired_records()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Worker RPCs must not be executable by anon or authenticated';
+  END IF;
+END $$;
+
+-- Test 6: Cross-user RLS denial & retry_failed_job under authenticated role
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', true);
+
+DO $$
+BEGIN
+  IF (SELECT count(*) FROM public.practice_sessions) <> 0 THEN
+    RAISE EXCEPTION 'User B should not see User A sessions';
+  END IF;
+END $$;
+
+SELECT set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', true);
+DO $$
+DECLARE
+  v_job public.processing_jobs;
+BEGIN
+  SELECT * INTO v_job FROM public.retry_failed_job('session_evaluate', 'bbbb1111-1111-1111-1111-111111111111');
+  IF v_job.status <> 'queued' THEN
+    RAISE EXCEPTION 'retry_failed_job did not reset failed job to queued';
+  END IF;
+END $$;
+
+RESET ROLE;
 ROLLBACK;

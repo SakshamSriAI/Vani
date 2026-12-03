@@ -198,17 +198,9 @@ CREATE POLICY session_events_all_own ON public.session_events
     )
   );
 
--- 12. processing_jobs (users can read & enqueue/retry own jobs via RPCs; worker runs as service_role)
+-- 12. processing_jobs (users can only SELECT own jobs; mutations occur exclusively via controlled RPCs or service_role worker)
 CREATE POLICY processing_jobs_select_own ON public.processing_jobs
   FOR SELECT USING (auth.uid() = user_id);
-
-CREATE POLICY processing_jobs_insert_own ON public.processing_jobs
-  FOR INSERT WITH CHECK (auth.uid() = user_id);
-
-CREATE POLICY processing_jobs_update_own ON public.processing_jobs
-  FOR UPDATE
-  USING (auth.uid() = user_id)
-  WITH CHECK (auth.uid() = user_id);
 
 -- Private Storage Bucket: presentations (no public access, 25 MB limit, PDF/PPTX only)
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

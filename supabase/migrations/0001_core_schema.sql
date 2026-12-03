@@ -247,7 +247,8 @@ CREATE TABLE public.evaluation_metrics (
   metric_key text NOT NULL,
   metric_value numeric(10,3) NOT NULL,
   unit text NULL,
-  is_objective boolean NOT NULL DEFAULT true,
+  measurement_kind text NOT NULL
+    CHECK (measurement_kind IN ('observed', 'derived', 'ai_assessed')),
   created_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (evaluation_id, metric_key),
   FOREIGN KEY (evaluation_id, session_id, user_id)

@@ -23,11 +23,11 @@ CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 
--- 2. Atomic RPC: Enqueue presentation extraction (SECURITY INVOKER — runs under caller's RLS)
+-- 2. Atomic RPC: Enqueue presentation extraction (SECURITY DEFINER; verifies auth.uid() ownership)
 CREATE OR REPLACE FUNCTION public.enqueue_presentation_extraction(p_presentation_id uuid)
 RETURNS public.processing_jobs
 LANGUAGE plpgsql
-SECURITY INVOKER
+SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
 DECLARE
@@ -79,11 +79,11 @@ BEGIN
 END;
 $$;
 
--- 3. Atomic RPC: Enqueue session evaluation (SECURITY INVOKER)
+-- 3. Atomic RPC: Enqueue session evaluation (SECURITY DEFINER; verifies auth.uid() ownership)
 CREATE OR REPLACE FUNCTION public.enqueue_session_evaluation(p_session_id uuid)
 RETURNS public.processing_jobs
 LANGUAGE plpgsql
-SECURITY INVOKER
+SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
 DECLARE
@@ -139,11 +139,11 @@ BEGIN
 END;
 $$;
 
--- 4. Atomic RPC: Retry a failed job in place (SECURITY INVOKER)
+-- 4. Atomic RPC: Retry a failed job in place (SECURITY DEFINER; verifies auth.uid() ownership)
 CREATE OR REPLACE FUNCTION public.retry_failed_job(p_job_type text, p_target_id uuid)
 RETURNS public.processing_jobs
 LANGUAGE plpgsql
-SECURITY INVOKER
+SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
 DECLARE
@@ -261,6 +261,8 @@ END;
 $$;
 
 -- Lock down permissions on all RPCs
+REVOKE ALL ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
+
 REVOKE ALL ON FUNCTION public.enqueue_presentation_extraction(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.enqueue_presentation_extraction(uuid) TO authenticated;
 

@@ -16,7 +16,7 @@
 7. **`audience_questions`** — Persona-driven questions (`live_pause` | `post_presentation` | `follow_up`), optional `parent_question_id` (self-reference prevented via `CHECK`).
 8. **`presenter_answers`** — One answer per question (`UNIQUE (question_id)`), scores, AI feedback, `needs_followup`.
 9. **`session_evaluations`** — Separated `delivery_fluency_score` and `content_score`, `qa_score`, `overall_score`, `insufficient_speech_data`, `limitations_note`, `evaluation_version`, `delivery_fluency_version`, `model_version`.
-10. **`evaluation_metrics`** — Normalized metrics (`delivery_fluency` | `content` | `qa`) with `is_objective` flag for SQL trend queries.
+10. **`evaluation_metrics`** — Normalized metrics (`delivery_fluency` | `content` | `qa`) with `measurement_kind` (`observed` | `derived` | `ai_assessed`) for SQL trend queries.
 11. **`session_events`** — Structured audit/state/usage log (90-day retention).
 12. **`processing_jobs`** — Durable DB-backed job queue (`presentation_extract` | `session_evaluate`) with mutually exclusive nullable `presentation_id` / `session_id` FKs and partial unique index preventing duplicate logical jobs.
 

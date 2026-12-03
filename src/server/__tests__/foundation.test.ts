@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ZodError, z } from 'zod';
+import { getCronSecret, getSupabaseAdminEnv, getSupabasePublicEnv } from '../config/env';
 import { requireCronAuth } from '../security/auth';
 import { ApiError, toErrorResponse } from '../security/errors';
 import { wrapUntrustedContent } from '../security/prompt-guard';
@@ -75,5 +76,48 @@ test('requireCronAuth validates Bearer CRON_SECRET', () => {
   } finally {
     if (prev === undefined) delete process.env.CRON_SECRET;
     else process.env.CRON_SECRET = prev;
+  }
+});
+
+test('enforceRateLimit isolates distinct user keys', () => {
+  resetRateLimitBuckets();
+  for (let i = 0; i < 2; i += 1) {
+    enforceRateLimit({ key: 'user-a:action', limit: 2, windowMs: 10_000 });
+  }
+  assert.doesNotThrow(() => enforceRateLimit({ key: 'user-b:action', limit: 2, windowMs: 10_000 }));
+});
+
+test('env validation rejects missing/invalid variables and accepts valid ones', () => {
+  const prevUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const prevAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const prevSvc = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const prevCron = process.env.CRON_SECRET;
+
+  try {
+    process.env.NEXT_PUBLIC_SUPABASE_URL = 'not-a-url';
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = '';
+    assert.throws(() => getSupabasePublicEnv());
+
+    process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://example.supabase.co';
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'anon-key-placeholder';
+    assert.deepEqual(getSupabasePublicEnv(), {
+      NEXT_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: 'anon-key-placeholder',
+    });
+
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    assert.throws(() => getSupabaseAdminEnv());
+
+    process.env.CRON_SECRET = 'short';
+    assert.throws(() => getCronSecret());
+  } finally {
+    if (prevUrl === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    else process.env.NEXT_PUBLIC_SUPABASE_URL = prevUrl;
+    if (prevAnon === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    else process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = prevAnon;
+    if (prevSvc === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    else process.env.SUPABASE_SERVICE_ROLE_KEY = prevSvc;
+    if (prevCron === undefined) delete process.env.CRON_SECRET;
+    else process.env.CRON_SECRET = prevCron;
   }
 });

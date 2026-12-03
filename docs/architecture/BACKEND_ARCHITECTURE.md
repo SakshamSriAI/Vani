@@ -32,3 +32,4 @@
 
 - Immediate execution attempts use Next.js `after()` inside `POST /api/presentations/[id]/confirm-upload` and `POST /api/sessions/[id]/complete` (`202 Accepted`).
 - Durable fallback & recovery use a Vercel Cron worker (`GET /api/internal/jobs/recover`, authenticated via `CRON_SECRET`) backed by `processing_jobs` in PostgreSQL with `FOR UPDATE SKIP LOCKED` atomic claiming, max 3–5 attempts, and 30-day retention for completed jobs.
+- Because Vercel Hobby plans limit Cron frequency, status/retry endpoints also support on-demand recovery for stale `'running'` jobs (`locked_at < now() - 2 minutes`) when `attempt_count < max_attempts`.

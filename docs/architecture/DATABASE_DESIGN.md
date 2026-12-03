@@ -1,7 +1,7 @@
 # Vani — Database Design
 
 **Engine:** Supabase PostgreSQL (15+)  
-**Migrations:** `supabase/migrations/0001_core_schema.sql`, `0002_rls_and_storage.sql`, `0003_rpc_functions.sql`
+**Migrations:** `supabase/migrations/0001_core_schema.sql`, `0002_rls_and_storage.sql`, `0003_rpc_functions.sql`, `0004_table_grants.sql`
 
 ---
 
@@ -35,3 +35,7 @@
   - `audience_questions.parent_question_id` → `audience_questions(id, session_id, user_id)`
 - **Single Logical Job Per Target:**
   - Partial unique indexes on `processing_jobs` allow at most one `presentation_extract` job per `presentation_id` and at most one `session_evaluate` job per `session_id` across **all** statuses (`queued`, `running`, `completed`, `failed`). Retries update the existing `failed` row in place.
+- **Explicit Table Privileges (`0004_table_grants.sql`):**
+  - `anon` and `PUBLIC` have no privileges on `public` tables.
+  - `service_role` has CRUD on all 12 tables for admin diagnostics and background workers.
+  - `authenticated` has CRUD on the 11 user-owned tables (row access enforced by RLS) and `SELECT` only on `processing_jobs` (mutations occur exclusively via `SECURITY DEFINER` RPCs).

@@ -11,5 +11,5 @@
   - `startMs` / `endMs` normalized with `sessionOffsetMs` so WebSocket reconnects preserve monotonic timestamps.
 
 ## 2. Async Job Polling (Presentations & Evaluations)
-- After `POST /api/presentations/[id]/confirm-upload` (`202`) → poll `GET /api/presentations/[id]/status` every `1500ms` until `status` is `'ready'` or `'failed'`.
+- After `POST /api/presentations/[id]/confirm` (`202`) → poll `GET /api/presentations/[id]/status` every `1500ms` until `status` is `'ready'` or `'failed'`.
 - After `POST /api/sessions/[id]/complete` (`202`) → poll `GET /api/sessions/[id]/evaluation` every `1500ms` until `status` is `'completed'` or `'failed'`.

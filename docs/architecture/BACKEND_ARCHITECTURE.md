@@ -1,7 +1,7 @@
 # Vani — Backend Architecture
 
-**Status:** Phase 1B Foundation  
-**Pattern:** Modular Monolith inside Next.js `16.5.0` App Router (`src/app/api/*`, `src/server/*`, `src/types/*`)
+**Status:** Phase 2D Step 3 (Auth, Profile, Sessions, and Presentation APIs Implemented; Extraction Worker Pending)  
+**Pattern:** Modular Monolith inside Next.js `16.5.0` App Router (`src/proxy.ts`, `src/app/auth/callback/route.ts`, `src/app/api/*`, `src/server/*`, `src/types/*`)
 
 ---
 
@@ -23,13 +23,13 @@
 - **`src/server/modules/**` (Domain Services):** Business logic for sessions, presentations, speech analysis, audience simulation, evaluation, and analytics.
 - **`src/server/db/**` (Persistence Layer):** Cookie-aware user-scoped Supabase client (`supabase-server.ts`) and restricted service-role client (`supabase-admin.ts`, used strictly inside internal cron/recovery paths).
 - **`src/server/integrations/**` (Provider Adapters):** Isolated wrappers for Deepgram, Gemini, and PDF/PPTX parsers.
-- **`src/server/security/**` (Security Layer):** `requireAuth()`, rate limiting, prompt-injection framing, and safe error formatting.
+- **`src/server/security/**` (Security Layer):** `requireAuth()`, `RateLimiter` interface (currently `InMemoryRateLimiter` for dev/tests; distributed PostgreSQL or Redis backend required for production multi-instance rate limiting), prompt-injection framing, and safe error formatting.
 - **`src/types/**` (Shared Contracts):** Domain models (`domain.ts`) and API DTOs (`api.ts`) imported by both frontend and backend.
 
 ---
 
 ## 3. Asynchronous Processing
 
-- Immediate execution attempts use Next.js `after()` inside `POST /api/presentations/[id]/confirm-upload` and `POST /api/sessions/[id]/complete` (`202 Accepted`).
+- Immediate execution attempts use Next.js `after()` inside `POST /api/presentations/[id]/confirm` and `POST /api/sessions/[id]/complete` (`202 Accepted`).
 - Durable fallback & recovery use a Vercel Cron worker (`GET /api/internal/jobs/recover`, authenticated via `CRON_SECRET`) backed by `processing_jobs` in PostgreSQL with `FOR UPDATE SKIP LOCKED` atomic claiming, max 3–5 attempts, and 30-day retention for completed jobs.
 - Because Vercel Hobby plans limit Cron frequency, status/retry endpoints also support on-demand recovery for stale `'running'` jobs (`locked_at < now() - 2 minutes`) when `attempt_count < max_attempts`.
